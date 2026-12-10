@@ -66,6 +66,15 @@ function inspect(net: string, envSource: EnvSource): { offered: boolean; cause: 
   if (net !== 'testnet' && net !== 'mainnet') return { offered: false, cause: null }
   const NET = net.toUpperCase()
   const gateId = envSource[`VITE_ACCESS_GATE_ID_${NET}`]
+  // Mainnet opens only with its published `access_gate` record (decision D168, audit OQ1): without it a mainnet build would take uploads
+  // ungated, through the relay, and skip the platform commission the gate enforces. Testnet stays usable with nothing set.
+  if (net === 'mainnet' && !gateId) {
+    try {
+      accessGateDeployment(net)
+    } catch {
+      return { offered: false, cause: 'no access_gate deployment is recorded for mainnet' }
+    }
+  }
   if (gateId) {
     try {
       accessGateDeployment(net)

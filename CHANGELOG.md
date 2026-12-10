@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.78] - 2026-12-10
+
+### Changed
+
+- Mainnet is offered only when an `access_gate` deployment is recorded for it (D168, audit OQ1): without the record a mainnet build would take uploads ungated and skip the platform commission. The page reads "not available on mainnet" until then; testnet is unchanged.
+
 ## [0.1.77] - 2026-12-05
 
 ### Added

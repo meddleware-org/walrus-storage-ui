@@ -124,15 +124,24 @@ describe('availabilityOf', () => {
   // A gate id of the right shape; whether it is a gate is the chain's to say.
   const GATE = `0x${'a'.repeat(64)}`
 
-  it('is usable on testnet and mainnet with nothing set (the public relay, ungated)', () => {
+  it('is usable on testnet with nothing set (the public relay, ungated)', () => {
     expect(availabilityOf('testnet', {})).toEqual({ usable: true, message: null, cause: null })
-    expect(availabilityOf('mainnet', {})).toEqual({ usable: true, message: null, cause: null })
+  })
+
+  // Fail closed (D168): no published access_gate record for mainnet means no mainnet, so no upload skips the commission.
+  it('is not offered on mainnet until an access_gate deployment is recorded for it', () => {
+    expect(availabilityOf('mainnet', {})).toEqual({
+      usable: false,
+      message: 'Walrus storage is not available on mainnet. Switch to testnet.',
+      cause: 'no access_gate deployment is recorded for mainnet',
+    })
   })
 
   it('is not offered where Walrus has no network, and offers the networks that work', () => {
     const a = availabilityOf('localnet', {})
     expect(a.usable).toBe(false)
-    expect(a.message).toBe('Walrus storage is not available on localnet. Switch to testnet or mainnet.')
+    // Only testnet is suggested: mainnet is not offered until its access_gate record exists.
+    expect(a.message).toBe('Walrus storage is not available on localnet. Switch to testnet.')
     expect(a.cause).toBeNull() // nothing is wrong
   })
 
@@ -148,7 +157,8 @@ describe('availabilityOf', () => {
   it('a gate id that is not an object id is a fault: "not available right now", the setting only in the cause', () => {
     const a = availabilityOf('testnet', { VITE_ACCESS_GATE_ID_TESTNET: '0xgate' })
     expect(a.usable).toBe(false)
-    expect(a.message).toBe('Walrus storage is not available here right now. Try again later or switch to mainnet.')
+    // No other network is offered to switch to (mainnet has no access_gate record yet).
+    expect(a.message).toBe('Walrus storage is not available here right now. Try again later.')
     expect(a.cause).toContain('VITE_ACCESS_GATE_ID_TESTNET')
   })
 
@@ -157,10 +167,10 @@ describe('availabilityOf', () => {
   })
 
   it('a relay host that is not https is a fault the person reads as "right now"; the cause names the setting and the value', () => {
-    const a = availabilityOf('mainnet', { VITE_WALRUS_RELAY_MAINNET: 'http://relay.example.com' })
+    const a = availabilityOf('testnet', { VITE_WALRUS_RELAY_TESTNET: 'http://relay.example.com' })
     expect(a.usable).toBe(false)
-    expect(a.message).toBe('Walrus storage is not available here right now. Try again later or switch to testnet.')
-    expect(a.cause).toContain('VITE_WALRUS_RELAY_MAINNET')
+    expect(a.message).toBe('Walrus storage is not available here right now. Try again later.')
+    expect(a.cause).toContain('VITE_WALRUS_RELAY_TESTNET')
     expect(a.cause).toContain('http://relay.example.com')
   })
 

@@ -16,6 +16,16 @@ const h = vi.hoisted(() => {
   return { pending }
 })
 
+// Mainnet is offered only with its access_gate record (D168), which does not exist yet; these tests are about the stale-result guard when the
+// network switches, so every network except localnet (which has no Walrus) is treated as usable here.
+vi.mock('../src/config.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/config.js')>()
+  const { computed } = await import('vue')
+  const { useNetwork } = await import('@meddleware/wallet-adapter')
+  const { network } = useNetwork()
+  return { ...actual, walrusNetwork: computed(() => (network.value === 'localnet' ? null : network.value)) }
+})
+
 vi.mock('@meddleware/walrus-storage-client', () => ({
   createWalrusClient: () => ({
     walrus: { systemState: async () => ({ committee: { epoch: 560 } }) },
