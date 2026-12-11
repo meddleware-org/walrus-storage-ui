@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [0.1.79] - 2026-12-10
+
+- Moves to the republished testnet packages and relay gate (`@meddleware/access-gate-client` 0.0.17, `@meddleware/walrus-storage-kit` 0.1.46, FU-0244; `VITE_ACCESS_GATE_ID_TESTNET` names the new gate), `@meddleware/frontend-config` 0.0.21 with the documentation lint on, and Playwright 1.66 (FU-0152); the CI font step no longer needs python3.
+
 ## [0.1.78] - 2026-12-10
 
 ### Changed
