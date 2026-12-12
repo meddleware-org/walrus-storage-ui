@@ -44,6 +44,9 @@ jobs:
 
       - name: Run e2e (smoke; localnet upload self-skips until enabled)
         run: npm run test:e2e
+        # Chromium only, as the header says and as the browser install above provides: GitHub sets CI, which would otherwise select all five projects.
+        env:
+          E2E_BROWSERS: chromium
 
       - name: Upload Playwright report
         if: always()
